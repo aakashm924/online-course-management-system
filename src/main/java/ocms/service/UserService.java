@@ -5,15 +5,21 @@ import ocms.dto.RegisterRequest;
 import ocms.entity.User;
 import ocms.dto.UserResponse;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import ocms.dto.LoginRequest;
+import ocms.dto.LoginResponse;
+import java.util.Optional;
+import ocms.security.JwtService;
 
 @Service
 public class UserService {
     
     private final UserRepository userRepository;
+    private final JwtService jwtService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public UserService(UserRepository userRepository){
+    public UserService(UserRepository userRepository , JwtService jwtService ){
         this.userRepository = userRepository;
+        this.jwtService = jwtService;
     }
     public UserResponse createUser(RegisterRequest request){
         User user = new User();
@@ -35,4 +41,23 @@ public class UserService {
 
         return response;
     }
+
+    public LoginResponse login(LoginRequest request){
+        Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
+
+        User user =optionalUser.orElseThrow(() -> new RuntimeException("Invalid email or password"));
+
+        if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        String token = jwtService.generateToken(user.getEmail());
+        LoginResponse response = new LoginResponse();
+        response.setToken(token);
+
+        return response;
+
+    }
+    
+
 }
