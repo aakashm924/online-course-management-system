@@ -1,0 +1,94 @@
+package ocms.service;
+
+import org.springframework.stereotype.Service;
+
+import ocms.dto.CreateCourseRequest;
+import ocms.dto.CourseResponse;
+import ocms.entity.Course;
+import ocms.entity.User;
+import ocms.repository.CourseRepository;
+import ocms.repository.UserRepository;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class CourseService {
+
+    private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
+
+    public CourseService(
+            CourseRepository courseRepository,
+            UserRepository userRepository
+    ) {
+        this.courseRepository = courseRepository;
+        this.userRepository = userRepository;
+    }
+
+    public CourseResponse createCourse(
+            CreateCourseRequest request,
+            String instructorEmail
+    ) {
+
+        User instructor = userRepository
+                .findByEmail(instructorEmail)
+                .orElseThrow(() -> new RuntimeException("Instructor not found"));
+
+        Course course = new Course();
+
+        course.setTitle(request.getTitle());
+        course.setDescription(request.getDescription());
+        course.setInstructor(instructor);
+
+        Course savedCourse = courseRepository.save(course);
+
+        CourseResponse response = new CourseResponse();
+
+        response.setId(savedCourse.getId());
+        response.setTitle(savedCourse.getTitle());
+        response.setDescription(savedCourse.getDescription());
+        response.setInstructorName(savedCourse.getInstructor().getName());
+        response.setInstructorEmail(savedCourse.getInstructor().getEmail());
+        response.setActive(savedCourse.getActive());
+        response.setCreatedAt(savedCourse.getCreatedAt());
+
+        return response;
+    }
+    public List<CourseResponse> getAllCourses() {
+
+        return courseRepository.findAll()
+            .stream()
+            .map(course -> {
+
+                CourseResponse response = new CourseResponse();
+
+                response.setId(course.getId());
+                response.setTitle(course.getTitle());
+                response.setDescription(course.getDescription());
+                response.setInstructorName(course.getInstructor().getName());
+                response.setInstructorEmail(course.getInstructor().getEmail());
+                response.setActive(course.getActive());
+                response.setCreatedAt(course.getCreatedAt());
+
+                return response;
+            })
+            .collect(Collectors.toList());
+    }
+    public CourseResponse getCourseById(Long id) {
+
+        Course course = courseRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        CourseResponse response = new CourseResponse();
+
+        response.setId(course.getId());
+        response.setTitle(course.getTitle());
+        response.setDescription(course.getDescription());
+        response.setInstructorName(course.getInstructor().getName());
+        response.setInstructorEmail(course.getInstructor().getEmail());
+        response.setActive(course.getActive());
+        response.setCreatedAt(course.getCreatedAt());
+
+        return response;
+    }
+}
