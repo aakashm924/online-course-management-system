@@ -54,9 +54,37 @@ public class EnrollmentService {
     }
     public List<Enrollment> getStudentEnrollments(String studentEmail) {
 
-    User student = userRepository.findByEmail(studentEmail)
+        User student = userRepository.findByEmail(studentEmail)
             .orElseThrow(() -> new RuntimeException("Student not found"));
 
-    return enrollmentRepository.findByStudent(student);
-}
+        return enrollmentRepository.findByStudent(student);
+    }
+
+    public Enrollment updateProgress(
+        Long enrollmentId,
+        String studentEmail,
+        Integer progress
+    ){
+        User student = userRepository.findByEmail(studentEmail)
+                .orElseThrow(() -> new RuntimeException("Studnet not found "));
+
+        Enrollment enrollment = enrollmentRepository
+                .findByIdAndStudent(enrollmentId , student)
+                .orElseThrow(() -> new RuntimeException("Enrollment not found "));
+        
+        if(progress < 0 || progress > 100){
+                throw new RuntimeException("progress must be between 0 to 100");
+        }
+        enrollment.setProgress(progress);
+
+        if(progress == 100){
+                enrollment.setCompleted(true);
+        }
+        else{
+                enrollment.setCompleted(false);
+        }
+
+        return enrollmentRepository.save(enrollment);
+    }
+
 }
