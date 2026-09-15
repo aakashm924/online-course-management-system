@@ -1,15 +1,16 @@
 package ocms.service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 
-import ocms.dto.CreateCourseRequest;
 import ocms.dto.CourseResponse;
+import ocms.dto.CreateCourseRequest;
 import ocms.entity.Course;
 import ocms.entity.User;
 import ocms.repository.CourseRepository;
 import ocms.repository.UserRepository;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class CourseService {
@@ -74,6 +75,32 @@ public class CourseService {
             })
             .collect(Collectors.toList());
     }
+
+    public List<CourseResponse> getInstructorCourses(String instructorEmail) {
+
+        User instructor = userRepository.findByEmail(instructorEmail)
+            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+
+        return courseRepository.findByInstructor(instructor)
+            .stream()
+            .map(course -> {
+
+                CourseResponse response = new CourseResponse();
+
+                response.setId(course.getId());
+                response.setTitle(course.getTitle());
+                response.setDescription(course.getDescription());
+                response.setInstructorName(course.getInstructor().getName());
+                response.setInstructorEmail(course.getInstructor().getEmail());
+                response.setActive(course.getActive());
+                response.setCreatedAt(course.getCreatedAt());
+
+                return response;
+            })
+            .collect(Collectors.toList());
+    }
+
+
     public CourseResponse getCourseById(Long id) {
 
         Course course = courseRepository.findById(id)

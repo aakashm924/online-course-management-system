@@ -1,11 +1,13 @@
 package ocms.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import ocms.entity.Enrollment;
-import ocms.entity.User;
-import ocms.entity.Course;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import ocms.entity.Course;
+import ocms.entity.Enrollment;
+import ocms.entity.User;
 
 public interface  EnrollmentRepository extends JpaRepository<Enrollment,Long>{
     boolean existsByStudentAndCourse(User student , Course course);
@@ -13,4 +15,6 @@ public interface  EnrollmentRepository extends JpaRepository<Enrollment,Long>{
 
     Optional<Enrollment> findByStudentAndCourse(User student , Course course);
     Optional<Enrollment> findByIdAndStudent(Long id , User student);
+
+    Long countByCourse(Course course);
 }
