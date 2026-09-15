@@ -1,14 +1,15 @@
 package ocms.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
-import ocms.repository.EnrollmentRepository;
-import ocms.repository.UserRepository;
-import ocms.repository.CourseRepository;
+import ocms.entity.Course;
 import ocms.entity.Enrollment;
 import ocms.entity.User;
-import ocms.entity.Course;
-import java.util.List;
+import ocms.repository.CourseRepository;
+import ocms.repository.EnrollmentRepository;
+import ocms.repository.UserRepository;
 
 @Service
 public class EnrollmentService {
@@ -49,6 +50,8 @@ public class EnrollmentService {
 
         enrollment.setStudent(student);
         enrollment.setCourse(course);
+        enrollment.setProgress(0);
+        enrollment.setCompleted(false);
 
         return enrollmentRepository.save(enrollment);
     }
@@ -66,7 +69,7 @@ public class EnrollmentService {
         Integer progress
     ){
         User student = userRepository.findByEmail(studentEmail)
-                .orElseThrow(() -> new RuntimeException("Studnet not found "));
+                .orElseThrow(() -> new RuntimeException("Student not found "));
 
         Enrollment enrollment = enrollmentRepository
                 .findByIdAndStudent(enrollmentId , student)

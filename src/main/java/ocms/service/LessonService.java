@@ -3,7 +3,6 @@ package ocms.service;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import ocms.entity.Course;
-import ocms.entity.Enrollment;
 import ocms.entity.Lesson;
 import ocms.entity.User;
 import ocms.repository.CourseRepository;
