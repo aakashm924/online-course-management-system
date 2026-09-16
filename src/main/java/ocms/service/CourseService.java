@@ -118,4 +118,71 @@ public class CourseService {
 
         return response;
     }
+    public CourseResponse updateCourse(
+        Long courseId,
+        CreateCourseRequest request,
+        String instructorEmail
+    ){
+        User instructor = userRepository.findByEmail(instructorEmail)
+            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+        Course course = courseRepository.findById(courseId)
+            .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        if(!course.getInstructor().getId().equals(instructor.getId())){
+            throw new RuntimeException(
+                "You are not authorized to update this course"
+            );
+        }
+
+        course.setTitle(request.getTitle());
+        course.setDescription(request.getDescription());
+
+        Course updatedCourse = courseRepository.save(course);
+
+        CourseResponse response = new CourseResponse();
+
+        response.setId(updatedCourse.getId());
+        response.setTitle(updatedCourse.getTitle());
+        response.setDescription(updatedCourse.getDescription());
+        response.setInstructorName(updatedCourse.getInstructor().getName());
+        response.setInstructorEmail(updatedCourse.getInstructor().getEmail());
+        response.setActive(updatedCourse.getActive());
+        response.setCreatedAt(updatedCourse.getCreatedAt());
+
+        return response;
+
+    }
+    public CourseResponse updateCourseStatus(
+        Long courseId,
+        Boolean active,
+        String instructorEmail
+    ){
+         User instructor = userRepository.findByEmail(instructorEmail)
+            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+
+        Course course = courseRepository.findById(courseId)
+            .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        if(!course.getInstructor().getId().equals(instructor.getId())){
+            throw new RuntimeException(
+                "You are not authorized to update this course"
+            );
+        }
+        course.setActive(active);
+        Course updatedCourse = courseRepository.save(course);
+
+        CourseResponse response = new CourseResponse();
+
+        response.setId(updatedCourse.getId());
+        response.setTitle(updatedCourse.getTitle());
+        response.setDescription(updatedCourse.getDescription());
+        response.setInstructorName(updatedCourse.getInstructor().getName());
+        response.setInstructorEmail(updatedCourse.getInstructor().getEmail());
+        response.setActive(updatedCourse.getActive());
+        response.setCreatedAt(updatedCourse.getCreatedAt());
+
+        return response;
+
+    }
+
 }

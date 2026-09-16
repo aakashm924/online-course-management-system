@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import ocms.dto.EnrolledStudentDTO;
 import ocms.dto.InstructorCourseDTO;
 import ocms.dto.InstructorDashboardDTO;
 import ocms.entity.Course;
@@ -30,12 +31,12 @@ public class InstructorDashboardService {
     }
     public InstructorDashboardDTO getInstructorDashboard(String instructorEmail) {
 
-    User instructor = userRepository.findByEmail(instructorEmail)
+        User instructor = userRepository.findByEmail(instructorEmail)
             .orElseThrow(() -> new RuntimeException("Instructor not found"));
 
-    List<Course> courses = courseRepository.findByInstructor(instructor);
+        List<Course> courses = courseRepository.findByInstructor(instructor);
 
-    List<InstructorCourseDTO> courseDTOs = courses.stream()
+         List<InstructorCourseDTO> courseDTOs = courses.stream()
             .map(course -> new InstructorCourseDTO(
                     course.getId(),
                     course.getTitle(),
@@ -45,18 +46,45 @@ public class InstructorDashboardService {
             ))
             .toList();
 
-    int totalCourses = courses.size();
+        int totalCourses = courses.size();
 
-    int totalStudents = courseDTOs.stream()
+        int totalStudents = courseDTOs.stream()
             .mapToInt(InstructorCourseDTO::getTotalStudents)
             .sum();
 
-    return new InstructorDashboardDTO(
+        return new InstructorDashboardDTO(
             totalCourses,
             totalStudents,
             courseDTOs
-    );
+        );
 
-}
+    }
+    public List<EnrolledStudentDTO> getEnrolledStudent(
+        Long courseId,
+        String instructorEmail
+    ){
+        User instructor = userRepository.findByEmail(instructorEmail)
+            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+
+        Course course = courseRepository.findById(courseId)
+            .orElseThrow(() -> new RuntimeException("Course not found"));
+
+        if(!course.getInstructor().getId().equals(instructor.getId())){
+                throw new RuntimeException(
+                        "You are not authorized to view students of this course"
+                );
+        }
+
+        return enrollmentRepository.findByCourse(course)
+            .stream()
+            .map(enrollment -> new EnrolledStudentDTO(
+                    enrollment.getStudent().getId(),
+                    enrollment.getStudent().getName(),
+                    enrollment.getStudent().getEmail(),
+                    enrollment.getProgress(),
+                    enrollment.getCompleted()
+            ))
+            .toList();
+    }
 
 }
