@@ -4,26 +4,32 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ocms.dto.AdminUserInfoDTO;
-import ocms.entity.User;
-import ocms.repository.UserRepository;
 import ocms.dto.AdminCourseInfoDTO;
+import ocms.dto.AdminUserInfoDTO;
+import ocms.dto.EnrolledStudentDTO;
 import ocms.dto.StudentCourseInfoDTO;
+import ocms.entity.Course;
 import ocms.entity.Enrollment;
+import ocms.entity.User;
+import ocms.repository.CourseRepository;
 import ocms.repository.EnrollmentRepository;
+import ocms.repository.UserRepository;
 
 
 @Service 
 public class AdminService {
     private final UserRepository userRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final CourseRepository courseRepository;
 
     public AdminService(
         UserRepository userRepository,
-        EnrollmentRepository enrollmentRepository  
+        EnrollmentRepository enrollmentRepository,
+        CourseRepository courseRepository 
     ){
         this.userRepository = userRepository;
         this.enrollmentRepository = enrollmentRepository;
+        this.courseRepository = courseRepository;
     }
         
     public List<AdminUserInfoDTO> getAllUsers() {
@@ -39,25 +45,44 @@ public class AdminService {
 
         return usersInfo;
     }
-    public StudentCourseInfoDTO gStudentCourseInfo(String studentEmail){
-        User student = userRepository.findByEmail(studentEmail)
+    public StudentCourseInfoDTO getStudentCourseInfo(Long studentId){
+        User student = userRepository.findById(studentId)
             .orElseThrow(() -> new RuntimeException("Student not found"));
 
         List<Enrollment> enrollments = enrollmentRepository.findByStudent(student);
 
-        List<AdminCourseInfoDTO> courses = enrollments.stream()
+         List<AdminCourseInfoDTO> courses = enrollments.stream()
             .map(enrollment -> new AdminCourseInfoDTO(
-                enrollment.getCourse().getId(),
-                enrollment.getCourse().getTitle(),
-                enrollment.getProgress(),
-                enrollment.getCompleted()
-            )).toList();
+                    enrollment.getCourse().getId(),
+                    enrollment.getCourse().getTitle(),
+                    enrollment.getProgress(),
+                    enrollment.getCompleted()
+            ))
+            .toList();
 
-            return new StudentCourseInfoDTO(
-                student.getId();
-                student.getName();
-                student.getEmail();
-                courses
+        return new StudentCourseInfoDTO(
+            student.getId(),
+            student.getName(),
+            student.getEmail(),
+            courses
             );
+    }
+    public List<EnrolledStudentDTO> getCourseStudents(Long courseId) {
+
+    Course course = courseRepository.findById(courseId)
+            .orElseThrow(() -> new RuntimeException("Course not found"));
+
+    List<Enrollment> enrollments =
+            enrollmentRepository.findByCourse(course);
+
+    return enrollments.stream()
+            .map(enrollment -> new EnrolledStudentDTO(
+                    enrollment.getStudent().getId(),
+                    enrollment.getStudent().getName(),
+                    enrollment.getStudent().getEmail(),
+                    enrollment.getProgress(),
+                    enrollment.getCompleted()
+            ))
+            .toList();
     }
 }

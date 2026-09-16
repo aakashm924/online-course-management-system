@@ -3,10 +3,13 @@ package ocms.controller;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ocms.dto.AdminUserInfoDTO;
+import ocms.dto.EnrolledStudentDTO;
+import ocms.dto.StudentCourseInfoDTO;
 import ocms.service.AdminService;
 
 @RestController
@@ -24,7 +27,17 @@ public class AdminController {
     public List<AdminUserInfoDTO> getAllUsers(){
         return adminService.getAllUsers();
     }
-    
-    
+    @GetMapping("/students/{studentId}/courses")
+    public StudentCourseInfoDTO getStudentCourseInfo(
+        @PathVariable Long studentId
+    ){
+        return adminService.getStudentCourseInfo(studentId);
+    }
+    @GetMapping("/courses/{courseId}/students")
+    public List<EnrolledStudentDTO> getCourseStudnets(
+        @PathVariable Long courseId
+    ){
+        return adminService.getCourseStudents(courseId);
+    }
 }
  
