@@ -85,4 +85,20 @@ public class AdminService {
             ))
             .toList();
     }
+    public AdminUserInfoDTO updateUserStatus(Long userId , Boolean active){
+        
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException(
+                "User not found "
+            ));
+        user.setActive(active);
+        User updatedUser = userRepository.save(user);
+        return new AdminUserInfoDTO(
+            updatedUser.getId(),
+            updatedUser.getName(),
+            updatedUser.getEmail(),
+            updatedUser.getRole(),
+            updatedUser.getActive()
+        );
+    }
 }
