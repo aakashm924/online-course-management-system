@@ -10,6 +10,7 @@ import ocms.dto.StudentDTO;
 import ocms.dto.StudentDashboardDTO;
 import ocms.entity.Enrollment;
 import ocms.entity.User;
+import ocms.exception.ResourceNotFoundException;
 import ocms.repository.EnrollmentRepository;
 import ocms.repository.UserRepository;
 
@@ -30,7 +31,7 @@ public class StudentDashboardService {
     public StudentDashboardDTO getStudentDashboard(String studentEmail){
 
         User student = userRepository.findByEmail(studentEmail)
-            .orElseThrow(() -> new RuntimeException("Student not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
         
         List<Enrollment> enrollments = enrollmentRepository.findByStudent(student);
 

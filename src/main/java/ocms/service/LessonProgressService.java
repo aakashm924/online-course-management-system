@@ -60,7 +60,7 @@ public class LessonProgressService {
 
         Enrollment enrollment = enrollmentRepository
             .findByStudentAndCourse(student, course)
-            .orElseThrow(() -> new RuntimeException(
+            .orElseThrow(() -> new ResourceNotFoundException(
                 "Student is not enrolled in this course"
         ));
 

@@ -35,7 +35,7 @@ public class CourseService {
 
         User instructor = userRepository
                 .findByEmail(instructorEmail)
-                .orElseThrow(() -> new RuntimeException("Instructor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Instructor not found"));
 
         Course course = new Course();
 
@@ -81,7 +81,7 @@ public class CourseService {
     public List<CourseResponse> getInstructorCourses(String instructorEmail) {
 
         User instructor = userRepository.findByEmail(instructorEmail)
-            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Instructor not found"));
 
         return courseRepository.findByInstructor(instructor)
             .stream()
@@ -126,12 +126,12 @@ public class CourseService {
         String instructorEmail
     ){
         User instructor = userRepository.findByEmail(instructorEmail)
-            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Instructor not found"));
         Course course = courseRepository.findById(courseId)
             .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         if(!course.getInstructor().getId().equals(instructor.getId())){
-            throw new RuntimeException(
+            throw new UnauthorizedException(
                 "You are not authorized to update this course"
             );
         }
@@ -160,7 +160,7 @@ public class CourseService {
         String instructorEmail
     ){
          User instructor = userRepository.findByEmail(instructorEmail)
-            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Instructor not found"));
 
         Course course = courseRepository.findById(courseId)
             .orElseThrow(() -> new ResourceNotFoundException("Course not found"));

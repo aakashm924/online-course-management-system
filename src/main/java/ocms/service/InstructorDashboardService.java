@@ -9,6 +9,8 @@ import ocms.dto.InstructorCourseDTO;
 import ocms.dto.InstructorDashboardDTO;
 import ocms.entity.Course;
 import ocms.entity.User;
+import ocms.exception.ResourceNotFoundException;
+import ocms.exception.UnauthorizedException;
 import ocms.repository.CourseRepository;
 import ocms.repository.EnrollmentRepository;
 import ocms.repository.UserRepository;
@@ -32,7 +34,7 @@ public class InstructorDashboardService {
     public InstructorDashboardDTO getInstructorDashboard(String instructorEmail) {
 
         User instructor = userRepository.findByEmail(instructorEmail)
-            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Instructor not found"));
 
         List<Course> courses = courseRepository.findByInstructor(instructor);
 
@@ -64,13 +66,13 @@ public class InstructorDashboardService {
         String instructorEmail
     ){
         User instructor = userRepository.findByEmail(instructorEmail)
-            .orElseThrow(() -> new RuntimeException("Instructor not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Instructor not found"));
 
         Course course = courseRepository.findById(courseId)
-            .orElseThrow(() -> new RuntimeException("Course not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         if(!course.getInstructor().getId().equals(instructor.getId())){
-                throw new RuntimeException(
+                throw new UnauthorizedException(
                         "You are not authorized to view students of this course"
                 );
         }

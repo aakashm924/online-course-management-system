@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ocms.entity.Enrollment;
 import ocms.service.EnrollmentService;
+import ocms.dto.EnrollmentResponse;
 
 @RestController
 @RequestMapping("/api/student/enrollments")
@@ -25,7 +26,7 @@ public class EnrollmentController {
     }
 
     @PostMapping("/{courseId}")
-    public Enrollment enrollCourse(
+    public EnrollmentResponse enrollCourse(
             @PathVariable Long courseId,
             Authentication authentication
     ) {
@@ -39,7 +40,7 @@ public class EnrollmentController {
     }
 
     @GetMapping
-    public List<Enrollment> getMyEnrollments(Authentication authentication) {
+    public List<EnrollmentResponse> getMyEnrollments(Authentication authentication) {
 
         String studentEmail = authentication.getName();
 
@@ -47,7 +48,7 @@ public class EnrollmentController {
     }
 
     @PutMapping("/{enrollmentId}/progress")
-    public Enrollment updateProgress(
+    public EnrollmentResponse updateProgress(
         @PathVariable Long enrollmentId,
         @RequestParam Integer progress,
         Authentication authentication

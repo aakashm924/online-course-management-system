@@ -12,6 +12,7 @@ import ocms.exception.ResourceNotFoundException;
 import ocms.repository.CourseRepository;
 import ocms.repository.EnrollmentRepository;
 import ocms.repository.UserRepository;
+import ocms.dto.EnrollmentResponse;
 
 
 @Service
@@ -31,7 +32,7 @@ public class EnrollmentService {
         this.courseRepository = courseRepository;
     }
 
-    public Enrollment enrollStudent(
+    public EnrollmentResponse enrollStudent(
             Long courseId,
             String studentEmail
     ) {
@@ -56,17 +57,34 @@ public class EnrollmentService {
         enrollment.setProgress(0);
         enrollment.setCompleted(false);
 
-        return enrollmentRepository.save(enrollment);
+        Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
+
+        return new EnrollmentResponse(
+                savedEnrollment.getId(),
+                savedEnrollment.getCourse().getId(),
+                savedEnrollment.getCourse().getTitle(),
+                savedEnrollment.getProgress(),
+                savedEnrollment.getCompleted()
+        );
     }
-    public List<Enrollment> getStudentEnrollments(String studentEmail) {
+    public List<EnrollmentResponse> getStudentEnrollments(String studentEmail) {
 
         User student = userRepository.findByEmail(studentEmail)
             .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
-        return enrollmentRepository.findByStudent(student);
+        return enrollmentRepository.findByStudent(student)
+                .stream()
+                .map(enrollment -> new EnrollmentResponse(
+                        enrollment.getId(),
+                        enrollment.getCourse().getId(),
+                        enrollment.getCourse().getTitle(),
+                        enrollment.getProgress(),
+                        enrollment.getCompleted()
+                ))
+                .toList();
     }
 
-    public Enrollment updateProgress(
+    public EnrollmentResponse updateProgress(
         Long enrollmentId,
         String studentEmail,
         Integer progress
@@ -90,7 +108,15 @@ public class EnrollmentService {
                 enrollment.setCompleted(false);
         }
 
-        return enrollmentRepository.save(enrollment);
+        Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
+
+        return new EnrollmentResponse(
+                savedEnrollment.getId(),
+                savedEnrollment.getCourse().getId(),
+                savedEnrollment.getCourse().getTitle(),
+                savedEnrollment.getProgress(),
+                savedEnrollment.getCompleted()
+        );
     }
 
 }

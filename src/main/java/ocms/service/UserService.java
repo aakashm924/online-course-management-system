@@ -9,6 +9,7 @@ import ocms.dto.LoginRequest;
 import ocms.dto.LoginResponse;
 import java.util.Optional;
 import ocms.security.JwtService;
+import ocms.exception.BadRequestException;
 
 @Service
 public class UserService {
@@ -45,10 +46,10 @@ public class UserService {
     public LoginResponse login(LoginRequest request){
         Optional<User> optionalUser = userRepository.findByEmail(request.getEmail());
 
-        User user =optionalUser.orElseThrow(() -> new RuntimeException("Invalid email or password"));
+        User user =optionalUser.orElseThrow(() -> new BadRequestException("Invalid email or password"));
 
         if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
-            throw new RuntimeException("Invalid email or password");
+            throw new BadRequestException("Invalid email or password");
         }
 
         String token = jwtService.generateToken(user.getEmail());
