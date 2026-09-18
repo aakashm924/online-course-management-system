@@ -7,9 +7,12 @@ import org.springframework.stereotype.Service;
 import ocms.entity.Course;
 import ocms.entity.Enrollment;
 import ocms.entity.User;
+import ocms.exception.BadRequestException;
+import ocms.exception.ResourceNotFoundException;
 import ocms.repository.CourseRepository;
 import ocms.repository.EnrollmentRepository;
 import ocms.repository.UserRepository;
+
 
 @Service
 public class EnrollmentService {
@@ -34,16 +37,16 @@ public class EnrollmentService {
     ) {
 
         User student = userRepository.findByEmail(studentEmail)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         boolean alreadyEnrolled = enrollmentRepository
                 .existsByStudentAndCourse(student, course);
 
         if (alreadyEnrolled) {
-            throw new RuntimeException("Student already enrolled in this course");
+            throw new BadRequestException("Student already enrolled in this course");
         }
 
         Enrollment enrollment = new Enrollment();
@@ -58,7 +61,7 @@ public class EnrollmentService {
     public List<Enrollment> getStudentEnrollments(String studentEmail) {
 
         User student = userRepository.findByEmail(studentEmail)
-            .orElseThrow(() -> new RuntimeException("Student not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         return enrollmentRepository.findByStudent(student);
     }
@@ -69,14 +72,14 @@ public class EnrollmentService {
         Integer progress
     ){
         User student = userRepository.findByEmail(studentEmail)
-                .orElseThrow(() -> new RuntimeException("Student not found "));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         Enrollment enrollment = enrollmentRepository
                 .findByIdAndStudent(enrollmentId , student)
-                .orElseThrow(() -> new RuntimeException("Enrollment not found "));
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
         
         if(progress < 0 || progress > 100){
-                throw new RuntimeException("progress must be between 0 to 100");
+                throw new BadRequestException("progress must be between 0 to 100");
         }
         enrollment.setProgress(progress);
 

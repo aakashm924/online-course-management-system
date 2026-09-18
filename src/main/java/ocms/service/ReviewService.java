@@ -8,9 +8,13 @@ import org.springframework.stereotype.Service;
 import ocms.entity.Course;
 import ocms.entity.Review;
 import ocms.entity.User;
+import ocms.exception.BadRequestException;
+import ocms.exception.ResourceNotFoundException;
+import ocms.exception.UnauthorizedException;
 import ocms.repository.CourseRepository;
 import ocms.repository.ReviewRepository;
 import ocms.repository.UserRepository;
+
 
 @Service
 public class ReviewService {
@@ -34,23 +38,23 @@ public class ReviewService {
         String comment
     ){
         User student = userRepository.findByEmail(studentEmail)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         boolean alreadyReviewed = reviewRepository
             .findByStudentAndCourse(student, course)
             .isPresent();
 
         if(alreadyReviewed){
-            throw new RuntimeException(
+            throw new BadRequestException(
                 "You have already reviewed this course"
             );
         }
         if(rating < 1 || rating > 5){
-            throw new RuntimeException(
-                "Rating must be between 1 to 5 "
+            throw new BadRequestException(
+                "Rating must be between 1 to 5"
             );
         }
 
@@ -65,7 +69,7 @@ public class ReviewService {
     public List<Review> getCourseReviews(Long courseId) {
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found "));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found "));
 
         return reviewRepository.findByCourse(course);
     }
@@ -76,18 +80,18 @@ public class ReviewService {
         String comment
     ){
          User student = userRepository.findByEmail(studentEmail)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new RuntimeException("Review not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
 
         if(!review.getStudent().getId().equals(student.getId())){
-            throw new RuntimeException(
+            throw new UnauthorizedException(
                 "You are not authorized to update this review"
             );
         }
         if(rating<1 || rating > 5){
-            throw new RuntimeException(
+            throw new BadRequestException(
                 "Rating must be between 1 to 5"
             );
         }

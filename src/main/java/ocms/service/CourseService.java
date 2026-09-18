@@ -9,6 +9,8 @@ import ocms.dto.CourseResponse;
 import ocms.dto.CreateCourseRequest;
 import ocms.entity.Course;
 import ocms.entity.User;
+import ocms.exception.ResourceNotFoundException;
+import ocms.exception.UnauthorizedException;
 import ocms.repository.CourseRepository;
 import ocms.repository.UserRepository;
 
@@ -104,7 +106,7 @@ public class CourseService {
     public CourseResponse getCourseById(Long id) {
 
         Course course = courseRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Course not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         CourseResponse response = new CourseResponse();
 
@@ -126,7 +128,7 @@ public class CourseService {
         User instructor = userRepository.findByEmail(instructorEmail)
             .orElseThrow(() -> new RuntimeException("Instructor not found"));
         Course course = courseRepository.findById(courseId)
-            .orElseThrow(() -> new RuntimeException("Course not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         if(!course.getInstructor().getId().equals(instructor.getId())){
             throw new RuntimeException(
@@ -161,10 +163,10 @@ public class CourseService {
             .orElseThrow(() -> new RuntimeException("Instructor not found"));
 
         Course course = courseRepository.findById(courseId)
-            .orElseThrow(() -> new RuntimeException("Course not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
         if(!course.getInstructor().getId().equals(instructor.getId())){
-            throw new RuntimeException(
+            throw new UnauthorizedException(
                 "You are not authorized to update this course"
             );
         }

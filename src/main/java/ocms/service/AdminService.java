@@ -11,6 +11,7 @@ import ocms.dto.StudentCourseInfoDTO;
 import ocms.entity.Course;
 import ocms.entity.Enrollment;
 import ocms.entity.User;
+import ocms.exception.ResourceNotFoundException;
 import ocms.repository.CourseRepository;
 import ocms.repository.EnrollmentRepository;
 import ocms.repository.UserRepository;
@@ -47,7 +48,7 @@ public class AdminService {
     }
     public StudentCourseInfoDTO getStudentCourseInfo(Long studentId){
         User student = userRepository.findById(studentId)
-            .orElseThrow(() -> new RuntimeException("Student not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         List<Enrollment> enrollments = enrollmentRepository.findByStudent(student);
 
@@ -70,7 +71,7 @@ public class AdminService {
     public List<EnrolledStudentDTO> getCourseStudents(Long courseId) {
 
     Course course = courseRepository.findById(courseId)
-            .orElseThrow(() -> new RuntimeException("Course not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
 
     List<Enrollment> enrollments =
             enrollmentRepository.findByCourse(course);
@@ -88,7 +89,7 @@ public class AdminService {
     public AdminUserInfoDTO updateUserStatus(Long userId , Boolean active){
         
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new RuntimeException(
+            .orElseThrow(() -> new ResourceNotFoundException(
                 "User not found "
             ));
         user.setActive(active);

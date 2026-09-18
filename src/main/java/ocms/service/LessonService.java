@@ -1,12 +1,17 @@
 package ocms.service;
 
 import java.util.List;
+
 import org.springframework.stereotype.Service;
+
 import ocms.entity.Course;
 import ocms.entity.Lesson;
 import ocms.entity.User;
+import ocms.exception.ResourceNotFoundException;
+import ocms.exception.UnauthorizedException;
 import ocms.repository.CourseRepository;
 import ocms.repository.LessonRepository;
+
 
 @Service
 public class LessonService {
@@ -29,12 +34,12 @@ public class LessonService {
         String instructorEmail
     ){
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found "));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found "));
 
         User instructor = course.getInstructor();
         
         if(!instructor.getEmail().equals(instructorEmail)){
-            throw new RuntimeException("You are not authorized to add lessons to this course");
+            throw new UnauthorizedException("You are not authorized to add lessons to this course");
         }
 
         Lesson lesson = new Lesson();
@@ -49,7 +54,7 @@ public class LessonService {
     public List<Lesson> getCourseLessons(Long courseId) {
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found "));
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found "));
 
 
         return lessonRepository.findByCourseOrderByLessonOrderAsc(course);

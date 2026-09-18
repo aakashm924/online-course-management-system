@@ -2,16 +2,16 @@ package ocms.service;
 
 import org.springframework.stereotype.Service;
 
-
-import ocms.entity.Lesson;
 import ocms.entity.Course;
 import ocms.entity.Enrollment;
+import ocms.entity.Lesson;
 import ocms.entity.LessonProgress;
 import ocms.entity.User;
+import ocms.exception.ResourceNotFoundException;
+import ocms.repository.EnrollmentRepository;
 import ocms.repository.LessonProgressRepository;
 import ocms.repository.LessonRepository;
 import ocms.repository.UserRepository;
-import ocms.repository.EnrollmentRepository;
 
 @Service
 public class LessonProgressService {
@@ -38,10 +38,10 @@ public class LessonProgressService {
     ) {
 
         User student = userRepository.findByEmail(studentEmail)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         Lesson lesson = lessonRepository.findById(lessonId)
-                .orElseThrow(() -> new RuntimeException("Lesson not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Lesson not found"));
 
         LessonProgress lessonProgress = lessonProgressRepository.findByStudentAndLesson(student , lesson)
                 .orElseGet(() -> {
