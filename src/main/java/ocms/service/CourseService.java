@@ -3,8 +3,11 @@ package ocms.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import ocms.dto.CoursePageResponse;
 import ocms.dto.CourseResponse;
 import ocms.dto.CreateCourseRequest;
 import ocms.entity.Course;
@@ -57,9 +60,23 @@ public class CourseService {
 
         return response;
     }
-    public List<CourseResponse> getAllCourses() {
+    public CoursePageResponse getAllCourses(String search ,Boolean active ,Pageable pageable) {
 
-        return courseRepository.findAll()
+        Page<Course> coursePage;
+        if(search != null && !search.isBlank() && active != null){
+            coursePage = courseRepository.findByTitleContainingIgnoreCaseAndActive(search, active,pageable);
+        } 
+        else if(search != null && !search.isBlank()){
+            coursePage = courseRepository.findByTitleContainingIgnoreCase(search, pageable);
+        }
+        else if(active!=null){
+            coursePage = courseRepository.findByActive(active, pageable);
+        }
+        else{
+            coursePage = courseRepository.findAll(pageable);
+        }
+
+        List<CourseResponse> courses = coursePage.getContent()
             .stream()
             .map(course -> {
 
@@ -75,7 +92,15 @@ public class CourseService {
 
                 return response;
             })
-            .collect(Collectors.toList());
+            .toList();
+
+        return new CoursePageResponse(
+            courses,
+            coursePage.getNumber(),
+            coursePage.getSize(),
+            coursePage.getTotalElements(),
+            coursePage.getTotalPages()
+        );
     }
 
     public List<CourseResponse> getInstructorCourses(String instructorEmail) {
