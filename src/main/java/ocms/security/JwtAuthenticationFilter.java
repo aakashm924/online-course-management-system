@@ -2,20 +2,21 @@ package ocms.security;
 
 import java.io.IOException;
 import java.util.Collections;
-import ocms.entity.User;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import io.jsonwebtoken.JwtException;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import ocms.repository.UserRepository;
+import ocms.entity.User;
 import ocms.exception.ResourceNotFoundException;
+import ocms.repository.UserRepository;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -45,23 +46,37 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        String email = jwtService.extractEmail(token);
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User Not found"));
+        try {
 
-        SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_"+user.getRole());
+            String email = jwtService.extractEmail(token);
 
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                        email,
-                        null,
-                        Collections.singletonList(authority)
-                );
+            if (!user.getActive()) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                return;
+            }
 
-        SecurityContextHolder.getContext()
-                .setAuthentication(authentication);
+            SimpleGrantedAuthority authority =
+                 new SimpleGrantedAuthority("ROLE_" + user.getRole());
 
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            email,
+                            null,
+                            Collections.singletonList(authority)
+                    );
 
-        filterChain.doFilter(request, response);
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
+
+        } catch (JwtException | IllegalArgumentException ex) {
+
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+        filterChain.doFilter(request,response);
+
     }
 }

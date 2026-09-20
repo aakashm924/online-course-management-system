@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponseDTO handleUnauthorizedException(UnauthorizedException ex){
-        return new ErrorResponseDTO(404, ex.getMessage());
+        return new ErrorResponseDTO(403, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

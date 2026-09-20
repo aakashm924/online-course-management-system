@@ -10,6 +10,7 @@ import ocms.dto.LoginResponse;
 import java.util.Optional;
 import ocms.security.JwtService;
 import ocms.exception.BadRequestException;
+import ocms.exception.UnauthorizedException;
 
 @Service
 public class UserService {
@@ -50,6 +51,10 @@ public class UserService {
 
         if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
             throw new BadRequestException("Invalid email or password");
+        }
+
+        if(!user.getActive()){
+            throw new UnauthorizedException("User account is inactive");
         }
 
         String token = jwtService.generateToken(user.getEmail());
