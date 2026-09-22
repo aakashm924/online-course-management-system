@@ -6,6 +6,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -47,4 +49,32 @@ public class LessonController {
         return lessonService.getCourseLessons(courseId);
     }
     
+    @PutMapping("/{courseId}/lessons/{lessonId}")
+    public Lesson updateLesson(
+        @PathVariable Long courseId,
+        @PathVariable Long lessonId,
+        @RequestBody Lesson lesson,
+        Authentication authentication
+    ){
+        String instructorEmail = authentication.getName();
+
+        return lessonService.updateLesson(
+            lessonId,
+            lesson.getTitle(),
+            lesson.getContent(),
+            lesson.getLessonOrder(),
+            instructorEmail
+        );
+    }
+
+    @DeleteMapping("/{courseId}/lessons/{lessonId}")
+    public void deleteLesson(
+        @PathVariable Long courseId,
+        @PathVariable Long lessonId,
+        Authentication authentication
+    ){
+        String instructorEmail = authentication.getName();
+
+        lessonService.deleteLesson(lessonId,instructorEmail);
+    }
 }

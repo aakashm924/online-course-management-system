@@ -59,5 +59,44 @@ public class LessonService {
 
         return lessonRepository.findByCourseOrderByLessonOrderAsc(course);
     }
+    public Lesson updateLesson(
+        Long lessonId,
+        String title,
+        String content,
+        Integer lessonOrder,
+        String instructorEmail
+    ){
+        Lesson lesson = lessonRepository.findById(lessonId)
+            .orElseThrow(() -> new ResourceNotFoundException("Lesson not found"));
 
+        Course course = lesson.getCourse();
+
+        if(!course.getInstructor().getEmail().equals(instructorEmail)){
+            throw new UnauthorizedException(
+                "You are not authorized to update this lesson"
+            );
+        }
+        lesson.setTitle(title);
+        lesson.setContent(content);
+        lesson.setLessonOrder(lessonOrder);
+
+        return lessonRepository.save(lesson);
+    }
+
+    public void deleteLesson(
+        Long lessonId,
+        String instructorEmail
+    ){
+        Lesson lesson = lessonRepository.findById(lessonId)
+            .orElseThrow(() -> new ResourceNotFoundException("Lesson not found"));
+
+        Course course =lesson.getCourse();
+
+        if(!course.getInstructor().getEmail().equals(instructorEmail)){
+            throw new UnauthorizedException(
+                "You are not authorized to delete this lesson"
+            );
+        }
+        lessonRepository.delete(lesson);
+    }
 }
