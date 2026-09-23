@@ -11,6 +11,7 @@ import ocms.exception.ResourceNotFoundException;
 import ocms.exception.UnauthorizedException;
 import ocms.repository.CourseRepository;
 import ocms.repository.LessonRepository;
+import ocms.dto.LessonResponseDTO;
 
 
 @Service
@@ -26,7 +27,7 @@ public class LessonService {
         this.lessonRepository = lessonRepository;
     }
 
-    public Lesson createLesson(
+    public LessonResponseDTO createLesson(
         Long courseId,
         String title,
         String content,
@@ -49,17 +50,36 @@ public class LessonService {
         lesson.setLessonOrder(lessonOrder);
         lesson.setCourse(course);
         
-        return lessonRepository.save(lesson);
+        Lesson savedLesson = lessonRepository.save(lesson);
+
+        return new LessonResponseDTO(
+            savedLesson.getId(),
+            savedLesson.getTitle(),
+            savedLesson.getContent(),
+            savedLesson.getLessonOrder(),
+            savedLesson.getCourse().getId()
+        );
     }
-    public List<Lesson> getCourseLessons(Long courseId) {
+    public List<LessonResponseDTO> getCourseLessons(Long courseId) {
 
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found "));
 
 
-        return lessonRepository.findByCourseOrderByLessonOrderAsc(course);
+        List<Lesson> lessons =
+        lessonRepository.findByCourseOrderByLessonOrderAsc(course);
+
+        return lessons.stream()
+            .map(lesson -> new LessonResponseDTO(
+                lesson.getId(),
+                lesson.getTitle(),
+                lesson.getContent(),
+                lesson.getLessonOrder(),
+                lesson.getCourse().getId()
+            ))
+                .toList();
     }
-    public Lesson updateLesson(
+    public LessonResponseDTO updateLesson(
         Long lessonId,
         String title,
         String content,
@@ -80,7 +100,15 @@ public class LessonService {
         lesson.setContent(content);
         lesson.setLessonOrder(lessonOrder);
 
-        return lessonRepository.save(lesson);
+        Lesson updatedLesson = lessonRepository.save(lesson);
+
+        return new LessonResponseDTO(
+            updatedLesson.getId(),
+            updatedLesson.getTitle(),
+            updatedLesson.getContent(),
+            updatedLesson.getLessonOrder(),
+            updatedLesson.getCourse().getId()
+        );
     }
 
     public void deleteLesson(

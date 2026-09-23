@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ocms.entity.Review;
 import ocms.service.ReviewService;
+import ocms.dto.ReviewResponseDTO;
 
 @RestController
 @RequestMapping("/api/courses")
@@ -24,7 +25,7 @@ public class ReviewController {
     }
 
     @PostMapping("/{courseId}/reviews")
-    public  Review createReview(
+    public  ReviewResponseDTO createReview(
             @PathVariable Long courseId,
             @RequestBody Review review,
             Authentication authentication
@@ -41,13 +42,13 @@ public class ReviewController {
     }
     
     @GetMapping("/{courseId}/reviews")
-    public List<Review> getCourseReviews(@PathVariable Long courseId) {
+    public List<ReviewResponseDTO> getCourseReviews(@PathVariable Long courseId) {
 
         return reviewService.getCourseReviews(courseId);
     }
 
     @PutMapping("/reviews/{reviewId}")
-    public Review updateReview( 
+    public ReviewResponseDTO updateReview( 
         @PathVariable Long reviewId,
         @RequestBody Review review,
         Authentication authentication

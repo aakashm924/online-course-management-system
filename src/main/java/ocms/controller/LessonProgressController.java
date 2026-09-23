@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ocms.entity.LessonProgress;
 import ocms.service.LessonProgressService;
+import ocms.dto.LessonProgressResponseDTO;
 
 
 @RestController
@@ -21,7 +21,7 @@ public class LessonProgressController {
     }
 
     @PostMapping("/{lessonId}/complete")
-    public LessonProgress markLessonCompleted(
+    public LessonProgressResponseDTO markLessonCompleted(
             @PathVariable Long lessonId,
             Authentication authentication
     ) {

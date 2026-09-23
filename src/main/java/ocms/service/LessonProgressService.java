@@ -12,6 +12,7 @@ import ocms.repository.EnrollmentRepository;
 import ocms.repository.LessonProgressRepository;
 import ocms.repository.LessonRepository;
 import ocms.repository.UserRepository;
+import ocms.dto.LessonProgressResponseDTO;
 
 @Service
 public class LessonProgressService {
@@ -32,7 +33,7 @@ public class LessonProgressService {
         this.enrollmentRepository = enrollmentRepository;
     }
 
-    public LessonProgress markLessonCompleted(
+    public LessonProgressResponseDTO markLessonCompleted(
             Long lessonId,
             String studentEmail
     ) {
@@ -54,7 +55,7 @@ public class LessonProgressService {
                 } );
         lessonProgress.setCompleted(true);
 
-        lessonProgressRepository.save(lessonProgress);
+        LessonProgress savedProgress = lessonProgressRepository.save(lessonProgress);
 
         Course course = lesson.getCourse();
 
@@ -84,7 +85,11 @@ public class LessonProgressService {
 
         enrollmentRepository.save(enrollment);
 
-        return lessonProgress;
+        return new LessonProgressResponseDTO(
+            savedProgress.getId(),
+            savedProgress.getLesson().getId(),
+            savedProgress.getCompleted()
+        );
     }
 
 }

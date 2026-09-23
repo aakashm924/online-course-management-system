@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ocms.entity.Lesson;
 import ocms.service.LessonService;
+import ocms.dto.LessonResponseDTO;
 
 @RestController
 @RequestMapping("/api/courses")
@@ -26,7 +27,7 @@ public class LessonController {
     }
 
     @PostMapping("/{courseId}/lessons")
-    public Lesson createLesson(
+    public LessonResponseDTO createLesson(
             @PathVariable Long courseId,
             @RequestBody Lesson lesson,
             Authentication authentication
@@ -44,13 +45,13 @@ public class LessonController {
     }
 
     @GetMapping("/{courseId}/lessons")
-    public List<Lesson> getCourseLessons(@PathVariable Long courseId) {
+    public List<LessonResponseDTO> getCourseLessons(@PathVariable Long courseId) {
 
         return lessonService.getCourseLessons(courseId);
     }
     
     @PutMapping("/{courseId}/lessons/{lessonId}")
-    public Lesson updateLesson(
+    public LessonResponseDTO updateLesson(
         @PathVariable Long courseId,
         @PathVariable Long lessonId,
         @RequestBody Lesson lesson,

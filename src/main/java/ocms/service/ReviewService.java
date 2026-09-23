@@ -14,6 +14,7 @@ import ocms.exception.UnauthorizedException;
 import ocms.repository.CourseRepository;
 import ocms.repository.ReviewRepository;
 import ocms.repository.UserRepository;
+import ocms.dto.ReviewResponseDTO;
 
 
 @Service
@@ -31,7 +32,7 @@ public class ReviewService {
         this.userRepository = userRepository;
         this.courseRepository = courseRepository;
     }
-    public Review createReview(
+    public ReviewResponseDTO createReview(
         Long courseId,
         String studentEmail,
         Integer rating,
@@ -64,16 +65,36 @@ public class ReviewService {
         review.setRating(rating);
         review.setComment(comment);
 
-        return reviewRepository.save(review);
+        Review savedReview = reviewRepository.save(review);
+
+        return new ReviewResponseDTO(
+                savedReview.getId(),
+                savedReview.getRating(),
+                savedReview.getComment(),
+                savedReview.getCreatedAt(),
+                savedReview.getStudent().getId(),
+                savedReview.getCourse().getId()
+        );      
     }
-    public List<Review> getCourseReviews(Long courseId) {
+    public List<ReviewResponseDTO> getCourseReviews(Long courseId) {
 
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found "));
 
-        return reviewRepository.findByCourse(course);
+        List<Review> reviews = reviewRepository.findByCourse(course);
+
+        return reviews.stream()
+            .map(review -> new ReviewResponseDTO(
+                review.getId(),
+                review.getRating(),
+                review.getComment(),
+                review.getCreatedAt(),
+                review.getStudent().getId(),
+                review.getCourse().getId()
+        ))
+        .toList();
     }
-    public Review updateReview(
+    public ReviewResponseDTO updateReview(
         Long reviewId,
         String studentEmail,
         Integer rating,
@@ -98,6 +119,15 @@ public class ReviewService {
         review.setRating(rating);
         review.setComment(comment);
 
-        return reviewRepository.save(review);
+        Review updatedReview = reviewRepository.save(review);
+
+        return new ReviewResponseDTO(
+                updatedReview.getId(),
+                updatedReview.getRating(),
+                updatedReview.getComment(),
+                updatedReview.getCreatedAt(),
+                updatedReview.getStudent().getId(),
+                updatedReview.getCourse().getId()
+        );
     }
 }
