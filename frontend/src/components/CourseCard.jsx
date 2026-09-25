@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function CourseCard({ title, instructor, rating }) {
   return (
     <div className="course-card">
@@ -9,7 +11,10 @@ function CourseCard({ title, instructor, rating }) {
 
         <div className="course-bottom">
           <span>⭐ {rating}</span>
-          <button>View Course</button>
+
+          <Link to="/courses" className="course-button">
+            View Course
+          </Link>
         </div>
       </div>
     </div>

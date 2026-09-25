@@ -1,16 +1,18 @@
 package ocms.service;
-import org.springframework.stereotype.Service;
-import ocms.repository.UserRepository;
-import ocms.dto.RegisterRequest;
-import ocms.entity.User;
-import ocms.dto.UserResponse;
+import java.util.Optional;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import ocms.dto.LoginRequest;
 import ocms.dto.LoginResponse;
-import java.util.Optional;
-import ocms.security.JwtService;
+import ocms.dto.RegisterRequest;
+import ocms.dto.UserResponse;
+import ocms.entity.User;
 import ocms.exception.BadRequestException;
 import ocms.exception.UnauthorizedException;
+import ocms.repository.UserRepository;
+import ocms.security.JwtService;
 
 @Service
 public class UserService {
@@ -60,6 +62,7 @@ public class UserService {
         String token = jwtService.generateToken(user.getEmail());
         LoginResponse response = new LoginResponse();
         response.setToken(token);
+        response.setRole(user.getRole());
 
         return response;
 
