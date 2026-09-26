@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import ocms.dto.AdminCourseInfoDTO;
 import ocms.dto.AdminUserInfoDTO;
+import ocms.dto.CourseResponse;
 import ocms.dto.EnrolledStudentDTO;
 import ocms.dto.StudentCourseInfoDTO;
 import ocms.entity.Course;
@@ -46,6 +47,27 @@ public class AdminService {
 
         return usersInfo;
     }
+
+    public List<CourseResponse> getAllCourses() {
+    List<Course> courses = courseRepository.findAll();
+
+    return courses.stream()
+        .map(course -> {
+            CourseResponse response = new CourseResponse();
+
+            response.setId(course.getId());
+            response.setTitle(course.getTitle());
+            response.setDescription(course.getDescription());
+            response.setInstructorName(course.getInstructor().getName());
+            response.setInstructorEmail(course.getInstructor().getEmail());
+            response.setActive(course.getActive());
+            response.setCreatedAt(course.getCreatedAt());
+
+            return response;
+        })
+        .toList();
+}
+
     public StudentCourseInfoDTO getStudentCourseInfo(Long studentId){
         User student = userRepository.findById(studentId)
             .orElseThrow(() -> new ResourceNotFoundException("Student not found"));

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import ocms.dto.AdminUserInfoDTO;
+import ocms.dto.CourseResponse;
 import ocms.dto.EnrolledStudentDTO;
 import ocms.dto.StudentCourseInfoDTO;
 import ocms.service.AdminService;
@@ -29,6 +30,10 @@ public class AdminController {
     public List<AdminUserInfoDTO> getAllUsers(){
         return adminService.getAllUsers();
     }
+    @GetMapping("/courses")
+public List<CourseResponse> getAllCourses() {
+    return adminService.getAllCourses();
+}
     @GetMapping("/students/{studentId}/courses")
     public StudentCourseInfoDTO getStudentCourseInfo(
         @PathVariable Long studentId
