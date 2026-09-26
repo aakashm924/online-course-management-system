@@ -1,6 +1,25 @@
+import { useEffect, useState } from "react";
 import CourseCard from "../components/CourseCard";
+import api from "../services/api";
 
 function Courses() {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await api.get("/api/courses?active=true");
+        setCourses(response.data.courses);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCourses();
+  }, []);
   return (
     <main className="courses-page">
       <div className="courses-page-header">
@@ -10,41 +29,19 @@ function Courses() {
       </div>
 
       <div className="courses-grid">
-        <CourseCard
-          title="Java Programming"
-          instructor="Aakash"
-          rating="4.8"
-        />
-
-        <CourseCard
-          title="Spring Boot Development"
-          instructor="Expert Instructor"
-          rating="4.9"
-        />
-
-        <CourseCard
-          title="React for Beginners"
-          instructor="Expert Instructor"
-          rating="4.7"
-        />
-
-        <CourseCard
-          title="Data Structures & Algorithms"
-          instructor="Expert Instructor"
-          rating="4.9"
-        />
-
-        <CourseCard
-          title="Database Management"
-          instructor="Expert Instructor"
-          rating="4.6"
-        />
-
-        <CourseCard
-          title="Full Stack Development"
-          instructor="Expert Instructor"
-          rating="4.8"
-        />
+        {loading ? (
+          <h2>Loading courses...</h2>
+        ) : (
+          courses.map((course) => (
+            <CourseCard
+              key={course.id}
+              id={course.id}
+              title={course.title}
+              instructor={course.instructorName}
+              rating="4.8"
+            />
+          ))
+        )}
       </div>
     </main>
   );

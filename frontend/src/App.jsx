@@ -8,6 +8,9 @@ import Courses from "./pages/Courses";
 import InstructorDashboard from "./pages/InstructorDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import CourseDetails from "./pages/CourseDetails";
+import LessonDetails from "./pages/LessonDetails";
+
 
 function App() {
   return (
@@ -19,6 +22,11 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/courses" element={<Courses />} />
+        <Route path="/courses/:id" element={<CourseDetails />} />
+        <Route
+          path="/courses/:courseId/lessons/:lessonId"
+          element={<LessonDetails />}
+        />
         <Route
           path="/student"
           element={
