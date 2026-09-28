@@ -12,6 +12,11 @@ function CourseDetails() {
     const [lessonsLoading, setLessonsLoading] = useState(true);
     const [enrolling, setEnrolling] = useState(false);
     const [enrolled, setEnrolled] = useState(false);
+    const [reviews, setReviews] = useState([]);
+    const [reviewsLoading, setReviewsLoading] = useState(true);
+    const [rating, setRating] = useState(5);
+    const [comment, setComment] = useState("");
+    const [submittingReview, setSubmittingReview] = useState(false);
 
     useEffect(() => {
         const fetchCourse = async () => {
@@ -66,6 +71,46 @@ function CourseDetails() {
 
         checkEnrollment();
     }, [id]);
+
+    useEffect(() => {
+        const fetchReviews = async () => {
+            try {
+                const response = await api.get(`/api/courses/${id}/reviews`);
+                setReviews(response.data);
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setReviewsLoading(false);
+            }
+        };
+
+        fetchReviews();
+    }, [id]);
+
+    const handleReviewSubmit = async (event) => {
+        event.preventDefault();
+
+        try {
+            setSubmittingReview(true);
+
+            const response = await api.post(`/api/courses/${id}/reviews`, {
+                rating: Number(rating),
+                comment,
+            });
+
+            setReviews((currentReviews) => [
+                ...currentReviews,
+                response.data,
+            ]);
+
+            setRating(5);
+            setComment("");
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setSubmittingReview(false);
+        }
+    };
 
     const handleEnroll = async () => {
         try {
@@ -149,6 +194,57 @@ function CourseDetails() {
                     ))
                 )}
             </section>
+
+            <section className="dashboard-section">
+                <h2>Student Reviews</h2>
+
+                {reviewsLoading ? (
+                    <p>Loading reviews...</p>
+                ) : reviews.length === 0 ? (
+                    <p>No reviews yet.</p>
+                ) : (
+                    reviews.map((review) => (
+                        <div className="dashboard-course" key={review.id}>
+                            <div>
+                                <h3>{"⭐".repeat(review.rating)}</h3>
+                                <p>{review.comment}</p>
+                                <small>
+                                    {new Date(review.createdAt).toLocaleDateString()}
+                                </small>
+                            </div>
+                        </div>
+                    ))
+                )}
+
+                {sessionStorage.getItem("role") === "STUDENT" && (
+                    <form onSubmit={handleReviewSubmit}>
+                        <h3>Write a Review</h3>
+
+                        <select
+                            value={rating}
+                            onChange={(event) => setRating(event.target.value)}
+                        >
+                            <option value="5">5 Stars</option>
+                            <option value="4">4 Stars</option>
+                            <option value="3">3 Stars</option>
+                            <option value="2">2 Stars</option>
+                            <option value="1">1 Star</option>
+                        </select>
+
+                        <textarea
+                            placeholder="Write your review..."
+                            value={comment}
+                            onChange={(event) => setComment(event.target.value)}
+                            required
+                        />
+
+                        <button type="submit" disabled={submittingReview}>
+                            {submittingReview ? "Submitting..." : "Submit Review"}
+                        </button>
+                    </form>
+                )}
+            </section>
+
         </main>
     );
 }

@@ -7,7 +7,7 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = sessionStorage.getItem("token");
 
-  if (token) {
+  if (token && !config.url.includes("/api/auth/login")) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 

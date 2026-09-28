@@ -10,7 +10,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import CourseDetails from "./pages/CourseDetails";
 import LessonDetails from "./pages/LessonDetails";
-
+import ManageLessons from "./pages/ManageLessons";
 
 function App() {
   return (
@@ -53,6 +53,16 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/instructor/courses/:courseId/lessons"
+          element={
+            <ProtectedRoute allowedRole="INSTRUCTOR">
+              <ManageLessons />
+            </ProtectedRoute>
+          }
+        />
+
       </Routes>
     </>
   );
