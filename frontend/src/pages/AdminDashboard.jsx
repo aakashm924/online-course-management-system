@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../services/api";
 
 function AdminDashboard() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [studentCourses, setStudentCourses] = useState([]);
+
     const [courses, setCourses] = useState([]);
     const [selectedCourse, setSelectedCourse] = useState(null);
     const [courseStudents, setCourseStudents] = useState([]);
@@ -15,8 +18,6 @@ function AdminDashboard() {
             const response = await api.get(
                 `/api/admin/students/${studentId}/courses`
             );
-
-            console.log("Student course response:", response.data);
 
             setSelectedStudent(response.data);
             setStudentCourses(response.data.courses);
@@ -85,6 +86,8 @@ function AdminDashboard() {
 
     return (
         <main className="dashboard-page">
+
+            {/* Header */}
             <div className="dashboard-header">
                 <div>
                     <p>ADMIN DASHBOARD</p>
@@ -93,6 +96,7 @@ function AdminDashboard() {
                 </div>
             </div>
 
+            {/* Stats */}
             <div className="dashboard-stats">
                 <div className="dashboard-stat">
                     <h2>{users.length}</h2>
@@ -101,42 +105,65 @@ function AdminDashboard() {
 
                 <div className="dashboard-stat">
                     <h2>
-                        {users.filter((user) => user.role === "STUDENT").length}
+                        {users.filter(
+                            (user) => user.role === "STUDENT"
+                        ).length}
                     </h2>
                     <p>Students</p>
                 </div>
 
                 <div className="dashboard-stat">
                     <h2>
-                        {users.filter((user) => user.role === "INSTRUCTOR").length}
+                        {users.filter(
+                            (user) => user.role === "INSTRUCTOR"
+                        ).length}
                     </h2>
                     <p>Instructors</p>
                 </div>
             </div>
 
+            {/* User Management */}
             <section className="dashboard-section">
                 <h2>User Management</h2>
 
                 <div className="admin-users">
                     {users.map((user) => (
-                        <div className="dashboard-course" key={user.id}>
+                        <div
+                            className="dashboard-course"
+                            key={user.id}
+                        >
                             <div>
                                 <h3>{user.name}</h3>
+
                                 <p>{user.email}</p>
+
                                 <p>
                                     Role: {user.role} ·{" "}
-                                    {user.active ? "Active" : "Inactive"}
+                                    {user.active
+                                        ? "Active"
+                                        : "Inactive"}
                                 </p>
                             </div>
 
                             <button
-                                onClick={() => updateUserStatus(user.id, user.active)}
+                                onClick={() =>
+                                    updateUserStatus(
+                                        user.id,
+                                        user.active
+                                    )
+                                }
                             >
-                                {user.active ? "Deactivate" : "Activate"}
+                                {user.active
+                                    ? "Deactivate"
+                                    : "Activate"}
                             </button>
 
                             {user.role === "STUDENT" && (
-                                <button onClick={() => viewStudentCourses(user.id)}>
+                                <button
+                                    onClick={() =>
+                                        viewStudentCourses(user.id)
+                                    }
+                                >
                                     View Courses
                                 </button>
                             )}
@@ -144,54 +171,113 @@ function AdminDashboard() {
                     ))}
                 </div>
             </section>
-            {selectedStudent && (
-                <section className="dashboard-section">
-                    <h2>Student Courses</h2>
 
-                    <p>
-                        <strong>{selectedStudent.studentName}</strong>{" "}
-                        · {selectedStudent.email}
-                    </p>
+            {/* Selected Student */}
+            {selectedStudent && (
+                <section className="dashboard-section selected-student-section">
+
+                    <div className="selected-student-header">
+                        <div>
+                            <p>SELECTED STUDENT</p>
+
+                            <h2>
+                                {selectedStudent.studentName}
+                            </h2>
+
+                            <span>
+                                {selectedStudent.email}
+                            </span>
+                        </div>
+
+                        <button
+                            className="close-student-btn"
+                            onClick={() => {
+                                setSelectedStudent(null);
+                                setStudentCourses([]);
+                            }}
+                        >
+                            Close
+                        </button>
+                    </div>
+
+                    <h3>Enrolled Courses</h3>
 
                     {studentCourses.length === 0 ? (
-                        <p>No courses enrolled.</p>
+                        <div className="empty-state">
+                            <p>No courses enrolled.</p>
+                        </div>
                     ) : (
-                        studentCourses.map((course) => (
-                            <div className="dashboard-course" key={course.courseId}>
-                                <div>
-                                    <h3>{course.title}</h3>
-                                    <p>
-                                        Progress: {course.progress}% ·{" "}
-                                        {course.completed ? "Completed" : "In Progress"}
-                                    </p>
+                        <div className="student-course-list">
+
+                            {studentCourses.map((course) => (
+                                <div
+                                    className="dashboard-course"
+                                    key={course.courseId}
+                                >
+                                    <div>
+                                        <h3>{course.title}</h3>
+
+                                        <p>
+                                            Progress:{" "}
+                                            {course.progress}% ·{" "}
+                                            {course.completed
+                                                ? "Completed"
+                                                : "In Progress"}
+                                        </p>
+                                    </div>
+
+                                    <Link
+                                        to={`/courses/${course.courseId}`}
+                                        className="admin-course-link"
+                                    >
+                                        View Course
+                                    </Link>
                                 </div>
-                            </div>
-                        ))
+                            ))}
+
+                        </div>
                     )}
                 </section>
             )}
+
+            {/* Course Management */}
             <section className="dashboard-section">
                 <h2>Course Management</h2>
 
                 {courses.map((course) => (
-                    <div className="dashboard-course" key={course.id}>
+                    <div
+                        className="dashboard-course"
+                        key={course.id}
+                    >
                         <div>
                             <h3>{course.title}</h3>
+
                             <p>{course.description}</p>
+
                             <p>
-                                Instructor: {course.instructorName} ·{" "}
-                                {course.active ? "Active" : "Inactive"}
+                                Instructor:{" "}
+                                {course.instructorName} ·{" "}
+                                {course.active
+                                    ? "Active"
+                                    : "Inactive"}
                             </p>
                         </div>
 
-                        <button onClick={() => viewCourseStudents(course.id)}>
+                        <button
+                            onClick={() =>
+                                viewCourseStudents(course.id)
+                            }
+                        >
                             View Students
                         </button>
                     </div>
                 ))}
             </section>
+
+            {/* Enrolled Students */}
             {selectedCourse && (
                 <section className="dashboard-section">
+
                     <h2>Enrolled Students</h2>
 
                     {courseStudents.length === 0 ? (
@@ -204,9 +290,14 @@ function AdminDashboard() {
                             >
                                 <div>
                                     <h3>{student.name}</h3>
-                                    <p>{student.email}</p>
+
                                     <p>
-                                        Progress: {student.progress}% ·{" "}
+                                        {student.email}
+                                    </p>
+
+                                    <p>
+                                        Progress:{" "}
+                                        {student.progress}% ·{" "}
                                         {student.completed
                                             ? "Completed"
                                             : "In Progress"}
@@ -215,8 +306,10 @@ function AdminDashboard() {
                             </div>
                         ))
                     )}
+
                 </section>
             )}
+
         </main>
     );
 }

@@ -1,6 +1,24 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import CourseCard from "../components/CourseCard";
+import api from "../services/api";
 
 function Home() {
+  const [courses, setCourses] = useState([]);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const response = await api.get("/api/courses?active=true");
+        setCourses(response.data.courses);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchCourses();
+  }, []);
+
   return (
     <main className="home">
       <section className="hero">
@@ -19,8 +37,13 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-            <button className="primary-btn">Explore Courses</button>
-            <button className="secondary-btn">Learn More</button>
+            <Link to="/courses" className="primary-btn">
+              Explore Courses
+            </Link>
+
+            <button className="secondary-btn">
+              Learn More
+            </button>
           </div>
         </div>
 
@@ -31,34 +54,26 @@ function Home() {
         </div>
       </section>
 
-    <section className="courses-section">
+      <section className="courses-section">
         <div className="section-heading">
-            <p>EXPLORE</p>
-            <h2>Popular Courses</h2>
+          <p>EXPLORE</p>
+          <h2>Popular Courses</h2>
         </div>
 
         <div className="courses-grid">
+          {courses.map((course) => (
             <CourseCard
-                title="Java Programming"
-                instructor="Aakash"
-            rating="4.8"
-        />
-
-        <CourseCard
-            title="Spring Boot Development"
-            instructor="Expert Instructor"
-            rating="4.9"
-        />
-
-        <CourseCard
-            title="React for Beginners"
-            instructor="Expert Instructor"
-            rating="4.7"
-        />
+              key={course.id}
+              id={course.id}
+              title={course.title}
+              instructor={course.instructorName}
+              rating="4.8"
+            />
+          ))}
         </div>
-    </section>
+      </section>
 
-    <section className="stats">
+      <section className="stats">
         <div className="stat-card">
           <h2>500+</h2>
           <p>Courses</p>

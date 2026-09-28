@@ -643,3 +643,854 @@ button:disabled {
     align-items: flex-start;
   }
 }
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(15deg);
+}
+
+.theme-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.theme-icon.moon {
+  transform: translateY(-1px);
+}
+
+.theme-icon.sun {
+  font-size: 20px;
+}
+
+:root {
+  --bg-color: #0f1115;
+  --card-color: #181b21;
+  --text-color: #f5f5f5;
+  --muted-text: #a7adb8;
+  --border-color: #2a2f38;
+}
+
+[data-theme="light"] {
+  --bg-color: #f5f6f8;
+  --card-color: #ffffff;
+  --text-color: #17191d;
+  --muted-text: #626873;
+  --border-color: #dfe2e7;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.navbar,
+.course-card,
+.dashboard-course,
+.dashboard-stat,
+.stat-card,
+.hero-card {
+  background-color: var(--card-color);
+  color: var(--text-color);
+}
+
+p,
+span {
+  color: var(--muted-text);
+}
+
+.theme-toggle {
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+/* =========================
+   FORM + UI POLISH
+========================= */
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  font-size: 15px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-text);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+[data-theme="dark"] {
+  --input-bg: #0f172a;
+}
+
+[data-theme="light"] {
+  --input-bg: #ffffff;
+}
+
+/* General buttons */
+
+button {
+  font-family: inherit;
+  border: none;
+  font-weight: 600;
+}
+
+button:not(.theme-toggle):hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* Course search */
+
+.course-search {
+  max-width: 600px;
+  margin: 0 auto 35px;
+}
+
+.course-search input {
+  height: 48px;
+}
+
+/* Review form */
+
+.dashboard-section form {
+  margin-top: 25px;
+  padding: 25px;
+  background: var(--card-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.dashboard-section form h3 {
+  margin-bottom: 18px;
+  color: var(--text-color);
+}
+
+.dashboard-section form textarea {
+  margin: 12px 0;
+}
+
+/* Standalone form inputs */
+
+.dashboard-page>form {
+  max-width: 650px;
+  margin: 25px 0;
+  padding: 25px;
+  background: var(--card-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.dashboard-page>form input,
+.dashboard-page>form textarea,
+.dashboard-page>form select {
+  margin-bottom: 15px;
+}
+
+/* =========================
+   COURSE + LESSON UI
+========================= */
+
+.dashboard-section {
+  margin-bottom: 40px;
+}
+
+.dashboard-section>h2 {
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+/* Course / lesson cards */
+
+.dashboard-course {
+  margin-bottom: 14px;
+  background: var(--card-color);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.dashboard-course:hover {
+  transform: translateY(-2px);
+  border-color: #3b82f6;
+}
+
+/* Course / lesson content */
+
+.dashboard-course h3 {
+  color: var(--text-color);
+  font-size: 18px;
+}
+
+.dashboard-course p {
+  color: var(--muted-text);
+  line-height: 1.6;
+}
+
+/* Buttons inside dashboard cards */
+
+.dashboard-course button {
+  background: #2563eb;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 8px;
+}
+
+.dashboard-course button:hover {
+  background: #1d4ed8;
+}
+
+/* Edit / delete actions */
+
+.dashboard-course button+button {
+  margin-left: 10px;
+}
+
+.dashboard-course button:last-child {
+  background: #dc2626;
+}
+
+.dashboard-course button:last-child:hover {
+  background: #b91c1c;
+}
+
+/* Course details */
+
+.dashboard-page .dashboard-section>p {
+  color: var(--muted-text);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+/* Lesson links */
+
+a.dashboard-course {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Empty states */
+
+.dashboard-section>p:only-child {
+  padding: 25px;
+  background: var(--card-color);
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  color: var(--muted-text);
+}
+
+/* Loading text */
+
+.dashboard-page>h2 {
+  padding: 60px 10%;
+  color: var(--text-color);
+}
+
+/* =========================
+   THEME SUPPORT
+========================= */
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navbar {
+  background: var(--card-color);
+  border-color: var(--border-color);
+}
+
+.nav-links a {
+  color: var(--muted-text);
+}
+
+.hero {
+  background: var(--bg-color);
+}
+
+.hero h1,
+.hero-card h2,
+.section-heading h2,
+.courses-page-header h1,
+.dashboard-header h1,
+.dashboard-section h2,
+.course-content h3 {
+  color: var(--text-color);
+}
+
+.hero-description,
+.hero-card p,
+.course-instructor,
+.courses-page-header span,
+.dashboard-header span,
+.dashboard-course p,
+.stat-card p {
+  color: var(--muted-text);
+}
+
+.hero-card,
+.stat-card,
+.course-card,
+.dashboard-stat,
+.dashboard-course,
+.auth-card,
+.dashboard-section form {
+  background: var(--card-color);
+  border-color: var(--border-color);
+}
+
+.courses-section,
+.courses-page,
+.dashboard-page,
+.stats {
+  background: var(--bg-color);
+}
+
+.secondary-btn {
+  background: var(--card-color);
+  color: #3b82f6;
+  border-color: #3b82f6;
+}
+
+.course-image {
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.auth-page {
+  background: var(--bg-color);
+}
+
+.auth-header h1,
+.form-group label {
+  color: var(--text-color);
+}
+
+.form-group input,
+.form-group select,
+input,
+textarea,
+select {
+  background: var(--input-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+.form-group input::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-text);
+}
+
+/* =========================
+   LESSON MANAGEMENT
+========================= */
+
+.dashboard-page>button {
+  background: #2563eb;
+  color: white;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 25px;
+  transition: 0.2s ease;
+}
+
+.dashboard-page>button:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.dashboard-course form {
+  width: 100%;
+}
+
+.dashboard-course form h3 {
+  margin-bottom: 18px;
+}
+
+.dashboard-course form input,
+.dashboard-course form textarea {
+  margin-bottom: 14px;
+}
+
+.dashboard-course form button {
+  margin-right: 10px;
+}
+
+/* Save Changes */
+
+.dashboard-course form button[type="submit"] {
+  background: #2563eb;
+  color: white;
+}
+
+/* Cancel */
+
+.dashboard-course form button[type="button"] {
+  background: transparent;
+  color: var(--muted-text);
+  border: 1px solid var(--border-color);
+}
+
+.dashboard-course form button[type="button"]:hover {
+  background: var(--border-color);
+}
+
+/* Instructor lesson actions */
+
+.dashboard-course>div>button {
+  margin-top: 12px;
+}
+
+.dashboard-course>div>button:last-child {
+  background: #dc2626;
+}
+
+/* =========================
+   COURSE DETAILS + REVIEWS
+========================= */
+
+.dashboard-section>p {
+  max-width: 850px;
+}
+
+.dashboard-section>button {
+  background: #2563eb;
+  color: white;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+.dashboard-section>button:hover {
+  background: #1d4ed8;
+}
+
+/* Lesson cards */
+
+.dashboard-section a.dashboard-course {
+  margin-bottom: 14px;
+  padding: 20px;
+}
+
+.dashboard-section a.dashboard-course h3 {
+  margin-bottom: 7px;
+}
+
+.dashboard-section a.dashboard-course:hover {
+  border-color: #3b82f6;
+}
+
+/* Review cards */
+
+.dashboard-section .dashboard-course small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted-text);
+}
+
+/* Review stars */
+
+.dashboard-section .dashboard-course h3 {
+  letter-spacing: 2px;
+}
+
+/* Review form */
+
+.dashboard-section form select {
+  max-width: 180px;
+  margin-bottom: 12px;
+}
+
+.dashboard-section form textarea {
+  display: block;
+  width: 100%;
+  max-width: 700px;
+}
+
+.dashboard-section form button[type="submit"] {
+  background: #2563eb;
+  color: white;
+  padding: 11px 20px;
+  border-radius: 8px;
+}
+
+.dashboard-section form button[type="submit"]:hover {
+  background: #1d4ed8;
+}
+
+/* =========================
+   INSTRUCTOR COURSE ACTIONS
+========================= */
+
+.course-actions {
+  margin-top: 20px;
+}
+
+.course-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.course-meta span:first-child {
+  color: var(--muted-text);
+  font-size: 14px;
+}
+
+.status-active,
+.status-inactive {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-active {
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+}
+
+.status-inactive {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.course-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.course-buttons button,
+.manage-lessons-btn {
+  border: none;
+  padding: 9px 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+  text-align: center;
+}
+
+.edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.edit-btn:hover {
+  background: #1d4ed8;
+}
+
+.deactivate-btn {
+  background: #7f1d1d;
+  color: white;
+}
+
+.deactivate-btn:hover {
+  background: #991b1b;
+}
+
+.activate-btn {
+  background: #166534;
+  color: white;
+}
+
+.activate-btn:hover {
+  background: #15803d;
+}
+
+.manage-lessons-btn {
+  background: transparent;
+  border: 1px solid #3b82f6;
+  color: #60a5fa;
+}
+
+.manage-lessons-btn:hover {
+  background: rgba(59, 130, 246, 0.1);
+  transform: translateY(-1px);
+}
+
+/* ======================
+   ADMIN COURSE ACTIONS
+======================= */
+
+.admin-course-link {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.admin-course-link:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+/* =========================
+   SELECTED STUDENT
+========================= */
+
+.selected-student-section {
+  margin-top: 40px;
+  padding: 30px;
+  background: var(--card-color);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+}
+
+.selected-student-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.selected-student-header p {
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.selected-student-header h2 {
+  margin-bottom: 5px;
+}
+
+.selected-student-header span {
+  color: var(--muted-text);
+}
+
+.close-student-btn {
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-text);
+  border: 1px solid var(--border-color);
+}
+
+.close-student-btn:hover {
+  background: var(--border-color);
+}
+
+.selected-student-section>h3 {
+  margin-bottom: 15px;
+}
+
+.student-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.student-course-list .dashboard-course {
+  margin-bottom: 0;
+}
+
+.admin-course-link {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.admin-course-link:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.empty-state {
+  padding: 20px;
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  color: var(--muted-text);
+}
+
+/* =========================
+   FINAL RESPONSIVE POLISH
+========================= */
+
+@media (max-width: 768px) {
+  .navbar {
+    height: auto;
+    min-height: 70px;
+    padding: 15px 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .nav-links a,
+  .register-btn,
+  .theme-toggle {
+    font-size: 13px;
+  }
+
+  .hero-buttons {
+    flex-wrap: wrap;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    text-align: center;
+  }
+
+  .courses-page-header h1 {
+    font-size: 32px;
+  }
+
+  .course-search {
+    width: 100%;
+  }
+
+  .dashboard-page {
+    padding: 40px 20px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 32px;
+  }
+
+  .dashboard-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-course {
+    padding: 20px;
+  }
+
+  .dashboard-course button {
+    width: 100%;
+    margin: 6px 0 0;
+  }
+
+  .dashboard-course button+button {
+    margin-left: 0;
+  }
+
+  .dashboard-course form button {
+    width: auto;
+    margin: 5px 5px 5px 0;
+  }
+
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .dashboard-section form {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    font-size: 22px;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero {
+    padding: 45px 20px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .courses-page,
+  .courses-section {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .dashboard-page {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .course-meta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .course-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .course-buttons button,
+  .manage-lessons-btn {
+    width: 100%;
+  }
+}

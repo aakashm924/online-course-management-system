@@ -7,6 +7,7 @@ function CourseDetails() {
     const { id } = useParams();
 
     const [course, setCourse] = useState(null);
+    const [courseError, setCourseError] = useState("");
     const [loading, setLoading] = useState(true);
     const [lessons, setLessons] = useState([]);
     const [lessonsLoading, setLessonsLoading] = useState(true);
@@ -24,7 +25,12 @@ function CourseDetails() {
                 const response = await api.get(`/api/courses/${id}`);
                 setCourse(response.data);
             } catch (error) {
-                console.error(error);
+                console.error("Course fetch error:", error);
+                setCourseError(
+                    error.response?.data?.message ||
+                    `Failed to load course (HTTP ${error.response?.status || "unknown"})`
+                );
+
             } finally {
                 setLoading(false);
             }
@@ -131,9 +137,8 @@ function CourseDetails() {
     }
 
     if (!course) {
-        return <h2>Course not found.</h2>;
+        return <h2>{courseError || "Course not found."}</h2>;
     }
-
     return (
         <main className="dashboard-page">
             <div className="dashboard-header">
@@ -244,7 +249,6 @@ function CourseDetails() {
                     </form>
                 )}
             </section>
-
         </main>
     );
 }

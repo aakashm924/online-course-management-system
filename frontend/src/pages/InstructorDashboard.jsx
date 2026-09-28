@@ -192,35 +192,41 @@ function InstructorDashboard() {
                     {course.description}
                   </p>
 
-                  <div className="course-bottom">
-                    <span>
-                      👥 {course.totalStudents} Students
-                    </span>
+                  <div className="course-actions">
+                    <div className="course-meta">
+                      <span>👥 {course.totalStudents} Students</span>
 
-                    <span>
-                      {course.active ? "Active" : "Inactive"}
-                    </span>
+                      <span className={course.active ? "status-active" : "status-inactive"}>
+                        {course.active ? "Active" : "Inactive"}
+                      </span>
+                    </div>
 
-                    <button
-                      onClick={() => {
-                        setEditingCourse(course);
-                        setEditTitle(course.title);
-                        setEditDescription(course.description);
-                      }}
-                    >
-                      Edit
-                    </button>
+                    <div className="course-buttons">
+                      <button
+                        className="edit-btn"
+                        onClick={() => {
+                          setEditingCourse(course);
+                          setEditTitle(course.title);
+                          setEditDescription(course.description);
+                        }}
+                      >
+                        Edit
+                      </button>
 
-                    <button
-                      onClick={() => handleToggleCourseStatus(course)}
-                    >
-                      {course.active ? "Deactivate" : "Activate"}
-                    </button>
-                    <Link
-                      to={`/instructor/courses/${course.courseId}/lessons`}
-                    >
-                      Manage Lessons
-                    </Link>
+                      <button
+                        className={course.active ? "deactivate-btn" : "activate-btn"}
+                        onClick={() => handleToggleCourseStatus(course)}
+                      >
+                        {course.active ? "Deactivate" : "Activate"}
+                      </button>
+
+                      <Link
+                        to={`/instructor/courses/${course.courseId}/lessons`}
+                        className="manage-lessons-btn"
+                      >
+                        Manage Lessons
+                      </Link>
+                    </div>
                   </div>
                 </div>
 
