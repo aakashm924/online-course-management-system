@@ -1,7 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import EmptyState from "../components/EmptyState";
+import Icon from "../components/Icon";
+import Loader from "../components/Loader";
 import api from "../services/api";
 
+const initial = (name) => (name || "?").trim().charAt(0).toUpperCase();
+
+const renderStars = (value) => {
+    const count = Math.min(5, Math.max(0, Math.round(Number(value) || 0)));
+    return "★".repeat(count) + "☆".repeat(5 - count);
+};
 
 function CourseDetails() {
     const { id } = useParams();
@@ -19,6 +28,9 @@ function CourseDetails() {
     const [comment, setComment] = useState("");
     const [submittingReview, setSubmittingReview] = useState(false);
 
+    const token = sessionStorage.getItem("token");
+    const role = sessionStorage.getItem("role");
+
     useEffect(() => {
         const fetchCourse = async () => {
             try {
@@ -30,7 +42,6 @@ function CourseDetails() {
                     error.response?.data?.message ||
                     `Failed to load course (HTTP ${error.response?.status || "unknown"})`
                 );
-
             } finally {
                 setLoading(false);
             }
@@ -53,6 +64,7 @@ function CourseDetails() {
 
         fetchLessons();
     }, [id]);
+
     useEffect(() => {
         const checkEnrollment = async () => {
             const token = sessionStorage.getItem("token");
@@ -104,10 +116,7 @@ function CourseDetails() {
                 comment,
             });
 
-            setReviews((currentReviews) => [
-                ...currentReviews,
-                response.data,
-            ]);
+            setReviews((currentReviews) => [...currentReviews, response.data]);
 
             setRating(5);
             setComment("");
@@ -133,122 +142,268 @@ function CourseDetails() {
     };
 
     if (loading) {
-        return <h2>Loading course...</h2>;
+        return (
+            <main className="page">
+                <div className="container">
+                    <Loader text="Loading course..." />
+                </div>
+            </main>
+        );
     }
 
     if (!course) {
-        return <h2>{courseError || "Course not found."}</h2>;
-    }
-    return (
-        <main className="dashboard-page">
-            <div className="dashboard-header">
-                <div>
-                    <p>COURSE DETAILS</p>
-                    <h1>{course.title}</h1>
-                    <span>Instructor: {course.instructorName}</span>
-                </div>
-            </div>
-
-            <section className="dashboard-section">
-                <h2>About This Course</h2>
-
-                <p>{course.description}</p>
-
-                <p>
-                    Instructor Email: {course.instructorEmail}
-                </p>
-
-                <p>
-                    Status: {course.active ? "Active" : "Inactive"}
-                </p>
-
-                <div>
-                    {!enrolled ? (
-                        <button
-                            onClick={handleEnroll}
-                            disabled={enrolling}
-                        >
-                            {enrolling ? "Enrolling..." : "Enroll Now"}
-                        </button>
-                    ) : (
-                        <p>✅ You are enrolled in this course.</p>
-                    )}
-                </div>
-            </section>
-            <section className="dashboard-section">
-                <h2>Course Lessons</h2>
-
-                {lessonsLoading ? (
-                    <p>Loading lessons...</p>
-                ) : lessons.length === 0 ? (
-                    <p>No lessons available yet.</p>
-                ) : (
-                    lessons.map((lesson) => (
-                        <Link
-                            to={`/courses/${id}/lessons/${lesson.id}`}
-                            className="dashboard-course"
-                            key={lesson.id}
-                        >
-                            <div>
-                                <h3>
-                                    {lesson.lessonOrder}. {lesson.title}
-                                </h3>
-                                <p>{lesson.content}</p>
-                            </div>
+        return (
+            <main className="page">
+                <div className="container">
+                    <EmptyState
+                        icon="search"
+                        title="Course not available"
+                        text={courseError || "Course not found."}
+                    >
+                        <Link to="/courses" className="btn btn-primary">
+                            Browse courses
                         </Link>
-                    ))
-                )}
-            </section>
+                    </EmptyState>
+                </div>
+            </main>
+        );
+    }
 
-            <section className="dashboard-section">
-                <h2>Student Reviews</h2>
+    const averageRating = reviews.length
+        ? (
+            reviews.reduce((sum, review) => sum + review.rating, 0) /
+            reviews.length
+        ).toFixed(1)
+        : null;
 
-                {reviewsLoading ? (
-                    <p>Loading reviews...</p>
-                ) : reviews.length === 0 ? (
-                    <p>No reviews yet.</p>
-                ) : (
-                    reviews.map((review) => (
-                        <div className="dashboard-course" key={review.id}>
+    return (
+        <main className="page">
+            <div className="container">
+                <Link to="/courses" className="crumb">
+                    <Icon name="arrowLeft" size={16} /> All courses
+                </Link>
+
+                <header className="course-hero">
+                    <span
+                        className={`badge ${course.active ? "badge-success" : "badge-danger"}`}
+                    >
+                        {course.active ? "Active" : "Inactive"}
+                    </span>
+                    <h1>{course.title}</h1>
+                    <p className="by">Taught by {course.instructorName}</p>
+                </header>
+
+                <div className="detail-layout">
+                    <div className="detail-main">
+                        {/* About */}
+                        <section>
+                            <h2>About this course</h2>
+                            <p className="prose">{course.description}</p>
+                        </section>
+
+                        {/* Lessons */}
+                        <section>
+                            <h2>Course lessons</h2>
+
+                            {lessonsLoading ? (
+                                <Loader text="Loading lessons..." />
+                            ) : lessons.length === 0 ? (
+                                <EmptyState
+                                    icon="play"
+                                    title="No lessons yet"
+                                    text="The instructor hasn't added any lessons to this course."
+                                />
+                            ) : (
+                                <div className="list">
+                                    {lessons.map((lesson) => (
+                                        <Link
+                                            to={`/courses/${id}/lessons/${lesson.id}`}
+                                            className="list-row"
+                                            key={lesson.id}
+                                        >
+                                            <div className="list-lead">
+                                                <span className="lesson-num">{lesson.lessonOrder}</span>
+                                                <div className="list-main">
+                                                    <h3>{lesson.title}</h3>
+                                                    <p className="clamp-2">{lesson.content}</p>
+                                                </div>
+                                            </div>
+
+                                            <Icon name="arrowRight" size={20} />
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+
+                        {/* Reviews */}
+                        <section>
+                            <h2>Student reviews</h2>
+
+                            {averageRating && (
+                                <div className="rating-summary">
+                                    <strong>{averageRating}</strong>
+                                    <div>
+                                        <span className="stars" aria-hidden="true">
+                                            {renderStars(averageRating)}
+                                        </span>
+                                        <p className="muted">
+                                            Based on {reviews.length}{" "}
+                                            {reviews.length === 1 ? "review" : "reviews"}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {reviewsLoading ? (
+                                <Loader text="Loading reviews..." />
+                            ) : reviews.length === 0 ? (
+                                <EmptyState
+                                    icon="trending"
+                                    title="No reviews yet"
+                                    text="Be the first to share your experience."
+                                />
+                            ) : (
+                                <div className="list">
+                                    {reviews.map((review) => (
+                                        <div className="card review" key={review.id}>
+                                            <div className="review-top">
+                                                <span
+                                                    className="stars"
+                                                    role="img"
+                                                    aria-label={`${review.rating} out of 5 stars`}
+                                                >
+                                                    {renderStars(review.rating)}
+                                                </span>
+                                                <time>
+                                                    {new Date(review.createdAt).toLocaleDateString()}
+                                                </time>
+                                            </div>
+                                            <p>{review.comment}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {role === "STUDENT" && (
+                                <div className="card form-card" style={{ marginTop: 24 }}>
+                                    <h3>Write a review</h3>
+
+                                    <form onSubmit={handleReviewSubmit}>
+                                        <div>
+                                            <span className="label" id="rating-label">
+                                                Your rating
+                                            </span>
+                                            <div
+                                                className="star-picker"
+                                                role="radiogroup"
+                                                aria-labelledby="rating-label"
+                                            >
+                                                {[1, 2, 3, 4, 5].map((value) => (
+                                                    <button
+                                                        type="button"
+                                                        key={value}
+                                                        className={`star-btn${value <= Number(rating) ? " on" : ""
+                                                            }`}
+                                                        onClick={() => setRating(value)}
+                                                        role="radio"
+                                                        aria-checked={value === Number(rating)}
+                                                        aria-label={`${value} ${value === 1 ? "star" : "stars"
+                                                            }`}
+                                                    >
+                                                        ★
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <textarea
+                                            placeholder="Write your review..."
+                                            aria-label="Your review"
+                                            value={comment}
+                                            onChange={(event) => setComment(event.target.value)}
+                                            required
+                                        />
+
+                                        <div className="form-actions">
+                                            <button
+                                                type="submit"
+                                                className="btn btn-primary"
+                                                disabled={submittingReview}
+                                            >
+                                                {submittingReview ? "Submitting..." : "Submit review"}
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            )}
+                        </section>
+                    </div>
+
+                    {/* Sticky sidebar */}
+                    <aside className="card side-card">
+                        {role === "STUDENT" ? (
+                            enrolled ? (
+                                <>
+                                    <div className="enrolled-note">
+                                        <Icon name="checkCircle" size={20} />
+                                        You are enrolled in this course
+                                    </div>
+
+                                    {lessons.length > 0 && (
+                                        <Link
+                                            to={`/courses/${id}/lessons/${lessons[0].id}`}
+                                            className="btn btn-primary btn-lg btn-block"
+                                        >
+                                            <Icon name="play" size={16} /> Start learning
+                                        </Link>
+                                    )}
+                                </>
+                            ) : (
+                                <button
+                                    type="button"
+                                    className="btn btn-primary btn-lg btn-block"
+                                    onClick={handleEnroll}
+                                    disabled={enrolling}
+                                >
+                                    {enrolling ? "Enrolling..." : "Enroll now"}
+                                </button>
+                            )
+                        ) : !token ? (
+                            <Link to="/login" className="btn btn-primary btn-lg btn-block">
+                                Log in to enroll
+                            </Link>
+                        ) : null}
+
+                        <div className="side-row">
+                            <span>Lessons</span>
+                            <strong>{lessonsLoading ? "–" : lessons.length}</strong>
+                        </div>
+
+                        <div className="side-row">
+                            <span>Rating</span>
+                            <strong>
+                                {averageRating ? `★ ${averageRating}` : "No reviews yet"}
+                            </strong>
+                        </div>
+
+                        <div className="side-row">
+                            <span>Status</span>
+                            <strong>{course.active ? "Active" : "Inactive"}</strong>
+                        </div>
+
+                        <div className="divider" />
+
+                        <div className="instructor-box">
+                            <span className="avatar">{initial(course.instructorName)}</span>
                             <div>
-                                <h3>{"⭐".repeat(review.rating)}</h3>
-                                <p>{review.comment}</p>
-                                <small>
-                                    {new Date(review.createdAt).toLocaleDateString()}
-                                </small>
+                                <strong>{course.instructorName}</strong>
+                                <span>{course.instructorEmail}</span>
                             </div>
                         </div>
-                    ))
-                )}
-
-                {sessionStorage.getItem("role") === "STUDENT" && (
-                    <form onSubmit={handleReviewSubmit}>
-                        <h3>Write a Review</h3>
-
-                        <select
-                            value={rating}
-                            onChange={(event) => setRating(event.target.value)}
-                        >
-                            <option value="5">5 Stars</option>
-                            <option value="4">4 Stars</option>
-                            <option value="3">3 Stars</option>
-                            <option value="2">2 Stars</option>
-                            <option value="1">1 Star</option>
-                        </select>
-
-                        <textarea
-                            placeholder="Write your review..."
-                            value={comment}
-                            onChange={(event) => setComment(event.target.value)}
-                            required
-                        />
-
-                        <button type="submit" disabled={submittingReview}>
-                            {submittingReview ? "Submitting..." : "Submit Review"}
-                        </button>
-                    </form>
-                )}
-            </section>
+                    </aside>
+                </div>
+            </div>
         </main>
     );
 }

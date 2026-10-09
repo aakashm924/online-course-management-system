@@ -31,9 +31,9 @@ public class AdminController {
         return adminService.getAllUsers();
     }
     @GetMapping("/courses")
-public List<CourseResponse> getAllCourses() {
-    return adminService.getAllCourses();
-}
+    public List<CourseResponse> getAllCourses() {
+        return adminService.getAllCourses();
+    }
     @GetMapping("/students/{studentId}/courses")
     public StudentCourseInfoDTO getStudentCourseInfo(
         @PathVariable Long studentId

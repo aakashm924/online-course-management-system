@@ -1,15 +1,23 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
+import Icon from "./Icon";
+
+const linkClass = ({ isActive }) => `nav-link${isActive ? " active" : ""}`;
 
 function Navbar() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const [open, setOpen] = useState(false);
   const token = sessionStorage.getItem("token");
   const role = sessionStorage.getItem("role");
+
+  const closeMenu = () => setOpen(false);
 
   const handleLogout = () => {
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("role");
+    closeMenu();
     navigate("/login");
   };
 
@@ -20,44 +28,80 @@ function Navbar() {
     return "/";
   };
 
+  const nextTheme = theme === "dark" ? "light" : "dark";
+
   return (
-    <nav className="navbar">
-      <Link to="/" className="logo">
-        OCMS
-      </Link>
+    <header className="navbar">
+      <div className="container navbar-inner">
+        <Link to="/" className="brand" onClick={closeMenu}>
+          <span className="brand-mark">O</span>
+          <span>OCMS</span>
+        </Link>
 
-      <div className="nav-links">
-        <Link to="/">Home</Link>
+        <button
+          type="button"
+          className="icon-btn nav-toggle"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name={open ? "close" : "menu"} size={20} />
+        </button>
 
-        {token ? (
-          <>
-            <Link to={getDashboardPath()}>Dashboard</Link>
+        <nav className={`nav-links${open ? " open" : ""}`} aria-label="Main">
+          <NavLink to="/" end className={linkClass} onClick={closeMenu}>
+            Home
+          </NavLink>
 
-            <button
-              onClick={toggleTheme}
-              className="theme-toggle"
-              aria-label="Toggle theme"
+          <NavLink to="/courses" className={linkClass} onClick={closeMenu}>
+            Courses
+          </NavLink>
+
+          {token && (
+            <NavLink
+              to={getDashboardPath()}
+              className={linkClass}
+              onClick={closeMenu}
             >
-              <span className={`theme-icon ${theme === "dark" ? "moon" : "sun"}`}>
-                {theme === "dark" ? "☾" : "○"}
-              </span>
-            </button>
+              Dashboard
+            </NavLink>
+          )}
 
-            <button onClick={handleLogout} className="register-btn">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="icon-btn"
+            aria-label={`Switch to ${nextTheme} theme`}
+          >
+            <Icon name={theme === "dark" ? "sun" : "moon"} size={19} />
+          </button>
+
+          {token ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="btn btn-outline btn-sm"
+            >
               Logout
             </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login">Login</Link>
+          ) : (
+            <>
+              <NavLink to="/login" className={linkClass} onClick={closeMenu}>
+                Login
+              </NavLink>
 
-            <Link to="/register" className="register-btn">
-              Register
-            </Link>
-          </>
-        )}
+              <Link
+                to="/register"
+                className="btn btn-primary btn-sm"
+                onClick={closeMenu}
+              >
+                Register
+              </Link>
+            </>
+          )}
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
 

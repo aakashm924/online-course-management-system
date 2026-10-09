@@ -66,7 +66,7 @@ public class AdminService {
             return response;
         })
         .toList();
-}
+    }
 
     public StudentCourseInfoDTO getStudentCourseInfo(Long studentId){
         User student = userRepository.findById(studentId)
